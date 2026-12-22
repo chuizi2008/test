@@ -12,7 +12,10 @@ html, body, #login, #chat {
     height: 100%;
 }
 
-body { overflow: hidden; }
+body {
+    overflow: hidden;
+    --wails-drop-target: drop;
+}
 
 button, input, textarea {
     font: inherit;

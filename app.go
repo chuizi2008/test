@@ -275,6 +275,19 @@ func (a *App) onDrop(_ int, _ int, paths []string) {
 		return
 	}
 	for _, path := range paths {
+		path = strings.TrimSpace(path)
+		if path == "" {
+			continue
+		}
+		info, err := os.Stat(path)
+		if err != nil {
+			a.onToast("读不到这个文件")
+			continue
+		}
+		if info.IsDir() {
+			a.onToast("不能发送文件夹")
+			continue
+		}
 		if err := a.sendPath(to, path, isImagePath(path)); err != nil {
 			a.onToast(err.Error())
 		}

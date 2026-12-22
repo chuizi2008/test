@@ -15,7 +15,7 @@ import {
     SetChatTarget,
     SetFocused,
 } from '../wailsjs/go/main/App';
-import { EventsOn } from '../wailsjs/runtime/runtime';
+import { EventsOn, OnFileDrop } from '../wailsjs/runtime/runtime';
 
 const state = {
     me: null,
@@ -520,6 +520,9 @@ function shipShot(x, y, w, h) {
     closeShot();
     SendScreenshot(target, x, y, w, h).catch((err) => toast(String(err)));
 }
+
+// Windows only resolves dropped file paths after the page registers this listener.
+OnFileDrop(() => {}, false);
 
 window.addEventListener('blur', () => SetFocused(false).catch(() => {}));
 window.addEventListener('focus', () => SetFocused(true).catch(() => {}));
