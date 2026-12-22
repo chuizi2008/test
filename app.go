@@ -380,7 +380,7 @@ func (a *App) onFileReady(m MessageView) {
 	go func() {
 		defer func() { recover() }()
 		name := safeName(m.FileName, m.FileKey)
-		dest := uniquePath(a.receiveDir(m.Sender), name)
+		dest := uniquePath(a.receiveDir(m.Sender, m.SenderName), name)
 		if err := a.download(m.FileKey, dest); err != nil {
 			a.onToast("自动保存失败：" + name)
 			return
@@ -462,16 +462,41 @@ func (a *App) download(fileKey, dest string) error {
 }
 
 // receiveDir is where files from the given sender are stored.
-func (a *App) receiveDir(sender int64) string {
+func (a *App) receiveDir(sender int64, senderName string) string {
 	dir := a.saveDir()
 	a.mu.Lock()
 	sorted := a.cfg.SortBySender
 	a.mu.Unlock()
 	if sorted && sender != 0 {
-		dir = filepath.Join(dir, strconv.FormatInt(sender, 10))
+		dir = filepath.Join(dir, senderDirName(sender, senderName))
 		_ = os.MkdirAll(dir, 0o755)
 	}
 	return dir
+}
+
+// senderDirName turns the sender's name into a safe folder name, falling back to the numeric ID.
+func senderDirName(id int64, name string) string {
+	fallback := strconv.FormatInt(id, 10)
+	var b strings.Builder
+	for _, r := range strings.TrimSpace(name) {
+		switch {
+		case r < 32, strings.ContainsRune(`<>:"/\|?*`, r):
+			b.WriteRune('_')
+		default:
+			b.WriteRune(r)
+		}
+	}
+	out := strings.TrimRight(b.String(), ". ")
+	if out == "" {
+		return fallback
+	}
+	switch strings.ToUpper(strings.SplitN(out, ".", 2)[0]) {
+	case "CON", "PRN", "AUX", "NUL",
+		"COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+		"LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9":
+		return "_" + out
+	}
+	return out
 }
 
 func (a *App) saveDir() string {
