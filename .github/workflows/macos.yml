@@ -13,11 +13,12 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.22.4"
+          # Go 1.24+ writes LC_UUID. Current macOS runners refuse Go 1.22 binaries.
+          go-version: "1.26.12"
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Install Wails
         run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.12.0
