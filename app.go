@@ -57,8 +57,9 @@ func (a *App) GetConfig() Config {
 	return a.cfg
 }
 
-func (a *App) SaveSettings(server, saveDir string) error {
+func (a *App) SaveSettings(server, saveDir string, sortBySender bool) error {
 	cfg := a.GetConfig()
+	cfg.SortBySender = sortBySender
 	cfg.Server = normalizeHost(server)
 	if cfg.Server == "" {
 		return errors.New("请填写服务器地址")
@@ -379,7 +380,7 @@ func (a *App) onFileReady(m MessageView) {
 	go func() {
 		defer func() { recover() }()
 		name := safeName(m.FileName, m.FileKey)
-		dest := uniquePath(a.saveDir(), name)
+		dest := uniquePath(a.receiveDir(m.Sender), name)
 		if err := a.download(m.FileKey, dest); err != nil {
 			a.onToast("自动保存失败：" + name)
 			return
@@ -458,6 +459,19 @@ func (a *App) download(fileKey, dest string) error {
 	}
 	_ = os.Remove(dest)
 	return os.Rename(tmp, dest)
+}
+
+// receiveDir is where files from the given sender are stored.
+func (a *App) receiveDir(sender int64) string {
+	dir := a.saveDir()
+	a.mu.Lock()
+	sorted := a.cfg.SortBySender
+	a.mu.Unlock()
+	if sorted && sender != 0 {
+		dir = filepath.Join(dir, strconv.FormatInt(sender, 10))
+		_ = os.MkdirAll(dir, 0o755)
+	}
+	return dir
 }
 
 func (a *App) saveDir() string {

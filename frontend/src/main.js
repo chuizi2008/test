@@ -308,7 +308,7 @@ $('settings-form').addEventListener('submit', (event) => {
     event.preventDefault();
     const button = $('save-settings');
     withButton(button, async () => {
-        await SaveSettings($('server').value, $('savedir').value);
+        await SaveSettings($('server').value, $('savedir').value, $('sortsender').checked);
         show('settings', false);
         toast('已保存');
     });
@@ -317,7 +317,7 @@ $('settings-form').addEventListener('submit', (event) => {
 $('pick-dir').addEventListener('click', () => {
     PickSaveDir().then(async (dir) => {
         if (dir) $('savedir').value = dir;
-        await SaveSettings($('server').value, $('savedir').value);
+        await SaveSettings($('server').value, $('savedir').value, $('sortsender').checked);
     }).catch((err) => toast(String(err)));
 });
 $('pick-dir-chat').addEventListener('click', () => {
@@ -581,4 +581,5 @@ GetConfig().then((cfg) => {
     $('nick').value = cfg.nickname || '';
     $('pass').value = cfg.password || '';
     $('savedir').value = cfg.saveDir || '';
+    $('sortsender').checked = !!cfg.sortBySender;
 }).catch((err) => toast(String(err)));

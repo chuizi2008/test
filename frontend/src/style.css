@@ -61,6 +61,8 @@ h1, h2 { margin: 0; font-weight: 600; }
 .hint { margin: 0; color: #5f6770; }
 
 label { display: flex; flex-direction: column; gap: 6px; color: #5f6770; }
+label.check { flex-direction: row; align-items: center; gap: 8px; }
+label.check input { width: 16px; height: 16px; padding: 0; }
 
 input, textarea {
     border: 1px solid #c5ccd6;

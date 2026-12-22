@@ -8,6 +8,8 @@ type Config struct {
 	Nickname string `json:"nickname"`
 	Password string `json:"password"`
 	SaveDir  string `json:"saveDir"`
+	// SortBySender stores received files in SaveDir/<sender id>/.
+	SortBySender bool `json:"sortBySender"`
 }
 
 type FriendView struct {
