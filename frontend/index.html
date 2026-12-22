@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Octopus</title>
+</head>
+<body>
+<div id="login" class="screen">
+    <form id="login-form" class="card">
+        <h1>Octopus</h1>
+        <p class="hint">文字、截图、文件。协议 2.0.2</p>
+        <label>账号<input id="nick" autocomplete="username" required></label>
+        <label>密码<input id="pass" type="password" autocomplete="current-password" required></label>
+        <button id="login-btn" type="submit">登录</button>
+        <div class="row">
+            <button id="open-settings" type="button" class="link">服务器</button>
+        </div>
+    </form>
+</div>
+
+<div id="settings" class="mask" hidden>
+    <form id="settings-form" class="card">
+        <h2>服务器</h2>
+        <label>地址<input id="server" placeholder="127.0.0.1:7457" required></label>
+        <label>保存目录<input id="savedir" readonly></label>
+        <div class="row">
+            <button id="save-settings" type="submit">保存</button>
+            <button id="pick-dir" type="button" class="ghost">选择目录</button>
+            <button id="close-settings" type="button" class="ghost">关闭</button>
+        </div>
+    </form>
+</div>
+
+<div id="chat" class="screen" hidden>
+    <aside>
+        <header class="side-head">
+            <strong id="me-name">我</strong>
+            <span id="conn">在线</span>
+        </header>
+        <div id="friends"></div>
+    </aside>
+    <main>
+        <header class="chat-head">
+            <strong id="peer">选择一个会话</strong>
+            <div class="row">
+                <button id="pick-dir-chat" type="button" class="ghost">目录</button>
+                <button id="logout" type="button" class="ghost">退出</button>
+            </div>
+        </header>
+        <div id="log"></div>
+        <footer>
+            <div class="tools">
+                <button id="shot-btn" type="button" class="ghost">截图</button>
+                <button id="image-btn" type="button" class="ghost">图片</button>
+                <button id="file-btn" type="button" class="ghost">文件</button>
+            </div>
+            <div class="compose">
+                <textarea id="box" rows="3" placeholder="Enter 发送，Shift+Enter 换行，文件可拖进窗口"></textarea>
+                <button id="send" type="button">发送</button>
+            </div>
+        </footer>
+    </main>
+</div>
+
+<div id="shot" hidden>
+    <div id="shot-stage"></div>
+    <div id="shot-tools">
+        <span id="shot-size"></span>
+        <button id="shot-send" type="button">发送</button>
+        <button id="shot-cancel" type="button" class="ghost">取消</button>
+    </div>
+    <p id="shot-hint">拖拽选择区域，Enter 发送，Esc 取消，双击发送整屏</p>
+</div>
+
+<div id="toast" hidden></div>
+<script src="./src/main.js" type="module"></script>
+</body>
+</html>

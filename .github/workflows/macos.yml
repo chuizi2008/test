@@ -1,0 +1,39 @@
+name: macOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22.4"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Wails
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.12.0
+
+      - name: Build
+        env:
+          # ScreenCaptureKit is compiled in only when the deployment target is above 14.4.
+          CGO_CFLAGS: "-mmacosx-version-min=14.5"
+          CGO_LDFLAGS: "-mmacosx-version-min=14.5"
+        run: wails build -platform darwin/universal -clean
+
+      - name: Zip app
+        run: ditto -c -k --keepParent build/bin/Octopus.app Octopus-macOS.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Octopus-macOS
+          path: Octopus-macOS.zip
+          if-no-files-found: error
