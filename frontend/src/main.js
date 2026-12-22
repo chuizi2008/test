@@ -320,9 +320,7 @@ $('pick-dir').addEventListener('click', () => {
         await SaveSettings($('server').value, $('savedir').value, $('sortsender').checked);
     }).catch((err) => toast(String(err)));
 });
-$('pick-dir-chat').addEventListener('click', () => {
-    PickSaveDir().then((dir) => { if (dir) $('savedir').value = dir; }).catch((err) => toast(String(err)));
-});
+$('open-settings-chat').addEventListener('click', () => show('settings', true));
 
 $('logout').addEventListener('click', () => Logout().catch((err) => toast(String(err))));
 

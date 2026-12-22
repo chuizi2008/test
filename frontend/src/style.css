@@ -83,6 +83,7 @@ input:focus, textarea:focus { border-color: #1145a4; }
     position: fixed;
     inset: 0;
     background: rgba(20, 24, 28, 0.35);
+    z-index: 10;
     display: grid;
     place-items: center;
 }
