@@ -31,10 +31,11 @@ type App struct {
 	target  int64
 	shotPNG []byte
 	shotSeq int
+	saved   map[string]string // fileKey -> local path of auto-saved incoming files
 }
 
 func NewApp() *App {
-	a := &App{focused: true}
+	a := &App{focused: true, saved: map[string]string{}}
 	a.client = NewClient(a)
 	return a
 }
@@ -373,7 +374,45 @@ func (a *App) upload(id, path string, progress func(float64)) error {
 	return nil
 }
 
+// onFileReady saves an incoming file or image into the save directory as soon as the sender finished uploading.
+func (a *App) onFileReady(m MessageView) {
+	go func() {
+		defer func() { recover() }()
+		name := safeName(m.FileName, m.FileKey)
+		dest := uniquePath(a.saveDir(), name)
+		if err := a.download(m.FileKey, dest); err != nil {
+			a.onToast("自动保存失败：" + name)
+			return
+		}
+		a.mu.Lock()
+		a.saved[m.FileKey] = dest
+		a.mu.Unlock()
+		a.onToast("已保存到 " + dest)
+	}()
+}
+
+// uniquePath returns dir/name, or dir/name (n).ext when that name is already taken.
+func uniquePath(dir, name string) string {
+	dest := filepath.Join(dir, name)
+	ext := filepath.Ext(name)
+	base := strings.TrimSuffix(name, ext)
+	for i := 1; ; i++ {
+		if _, err := os.Stat(dest); os.IsNotExist(err) {
+			return dest
+		}
+		dest = filepath.Join(dir, base+" ("+strconv.Itoa(i)+")"+ext)
+	}
+}
+
 func (a *App) materialise(fileKey, filename string) (string, error) {
+	a.mu.Lock()
+	savedPath := a.saved[fileKey]
+	a.mu.Unlock()
+	if savedPath != "" {
+		if st, err := os.Stat(savedPath); err == nil && st.Size() > 0 {
+			return savedPath, nil
+		}
+	}
 	name := safeName(filename, fileKey)
 	dest := filepath.Join(a.saveDir(), name)
 	if st, err := os.Stat(dest); err == nil && st.Size() > 0 {

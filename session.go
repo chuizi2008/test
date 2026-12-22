@@ -31,6 +31,8 @@ type Events interface {
 	onToast(string)
 	onConn(string)
 	onNotify(title, body string)
+	// onFileReady fires once the sender's upload of an incoming file/image has finished.
+	onFileReady(MessageView)
 }
 
 type rpcResult struct {
@@ -54,13 +56,16 @@ type Client struct {
 	auto    bool
 	me      int64
 	names   map[int64]string
+	// incoming holds received file/image messages that are still being uploaded by the sender.
+	incoming map[string]MessageView
 }
 
 func NewClient(events Events) *Client {
 	return &Client{
-		events:  events,
-		pending: map[int64]chan rpcResult{},
-		names:   map[int64]string{},
+		events:   events,
+		pending:  map[int64]chan rpcResult{},
+		names:    map[int64]string{},
+		incoming: map[string]MessageView{},
 	}
 }
 
@@ -370,6 +375,11 @@ func (c *Client) dispatch(method string, body []byte) {
 				bodyText = "戳了你一下"
 			}
 			c.events.onNotify(title, bodyText)
+			if view.FileKey != "" {
+				c.mu.Lock()
+				c.incoming[view.ID] = view
+				c.mu.Unlock()
+			}
 		}
 		c.events.onMessage(view)
 	case "Online":
@@ -398,6 +408,13 @@ func (c *Client) dispatch(method string, body []byte) {
 			return
 		}
 		c.events.onMsgStatus(m.GetID(), "done")
+		c.mu.Lock()
+		view, ok := c.incoming[m.GetID()]
+		delete(c.incoming, m.GetID())
+		c.mu.Unlock()
+		if ok {
+			c.events.onFileReady(view)
+		}
 	default:
 		log.Printf("ignore push %s", method)
 	}
